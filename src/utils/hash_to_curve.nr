@@ -50,13 +50,14 @@ fn poseidon_hash_bytes<let SeedBytes: u32>(seed: [u8; SeedBytes]) -> Field {
     for i in 0..SeedBytes {
         padded_seed[i] = seed[i];
     }
-    let packed_seed: [Field; SeedBytes / 31 + 1] = [0; SeedBytes / 31 + 1];
+    let mut packed_seed: [Field; SeedBytes / 31 + 1] = [0; SeedBytes / 31 + 1];
     for i in 0..SeedBytes / 31 + 1 {
         let mut packed: Field = 0;
-        for _ in 0..31 {
+        for j in 0..31 {  
             packed *= 256;
-            packed += padded_seed[i] as Field;
+            packed += padded_seed[i * 31 + j] as Field;
         }
+        packed_seed[i] = packed;
     }
     let hashed_seed: Field = poseidon::poseidon2::Poseidon2::hash(packed_seed, SeedBytes / 31 + 1);
     hashed_seed
